@@ -54,3 +54,7 @@ systemctl --user enable --now dwn-api.service
 systemctl --user status dwn-api.service
 cat ~/.local/share/dwn/api.port
 ```
+
+## Video and audio-only options
+
+The user-facing download page offers two modes. Video includes MP4, MKV, WebM and a resolution limit. Audio-only includes MP3, M4A, Opus, FLAC, WAV; these are extracted from the audio track of a normal YouTube video, not limited to music-only links. The backend downloader uses the `ba/b` selection for audio jobs. Converting lossy source audio to FLAC or WAV does not improve the original quality.
