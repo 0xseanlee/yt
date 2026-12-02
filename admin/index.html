@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark">
+<title>DWN — Admin</title><link rel="stylesheet" href="../style.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script defer src="../config.js"></script><script defer src="../app.js"></script>
+</head><body data-admin="true"><main class="container">
+<header><a class="brand" href="../">DWN.</a><span>ADMIN</span></header>
+<section class="panel" id="auth"><h1>管理登入。</h1><p>僅限管理員 Google 帳戶。</p><div id="google"></div><div id="authError" role="alert"></div></section>
+<section class="panel" id="pending" hidden><h1>無法存取</h1><p>此 Google 帳戶沒有管理員權限。</p><button id="logoutPending" class="ghost">切換帳戶</button></section>
+<section id="adminArea" hidden><h1>下載權限。</h1><p class="hint">核准使用者後，對方即可從首頁下載。</p>
+<div id="users" class="users"></div>
+<div class="footer"><a href="../">回到首頁</a><button id="logout" class="text-button">登出</button></div>
+</section>
+</main></body></html>
