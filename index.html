@@ -24,10 +24,13 @@
 <h1>下載影片。</h1><p class="hint">貼上 YouTube 影片網址，選擇輸出格式與品質。</p>
 <label for="url">影片網址</label><input id="url" type="url" autocomplete="off" placeholder="https://youtu.be/..." required>
 <div id="preview" class="preview" hidden><img id="thumb" alt="影片縮圖"><div id="videoTitle"></div></div>
+<label for="kind">下載類型</label>
+<select id="kind"><option value="video">影片（畫面＋聲音）</option><option value="audio">純音訊（從影片擷取聲音）</option></select>
 <div class="options"><div><label for="format">輸出格式</label>
-<select id="format"><option>mp4</option><option>mkv</option><option>webm</option><option>m4a</option><option>mp3</option><option>opus</option><option>flac</option><option>wav</option></select></div>
-<div><label for="quality">最高畫質</label>
+<select id="format"><option value="mp4">MP4</option><option value="mkv">MKV</option><option value="webm">WebM</option></select></div>
+<div id="qualityOption"><label for="quality">最高畫質</label>
 <select id="quality"><option value="best">最高可用</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080" selected>1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></div></div>
+<p class="hint" id="formatHint" style="margin-top:12px">MP4 相容大多數手機與電腦。</p>
 <button id="start">開始下載</button>
 <div id="progressBox" hidden><div class="progress-head"><span id="phase">準備中</span><strong id="percent">--%</strong></div><progress id="progress" max="100"></progress><p class="hint" id="speed"></p></div>
 <div id="result" role="status"></div>
