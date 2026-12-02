@@ -61,6 +61,20 @@ function videoId(input){
     return /^[\w-]{11}$/.test(id||"")?id:null;
   }catch{return null}
 }
+function updateKind(){
+  const kind=$("kind")?.value||"video",fmt=$("format");
+  if(!fmt)return;
+  const choices=kind==="audio"
+    ?[["mp3","MP3 · 通用音訊"],["m4a","M4A · Apple"],["opus","Opus"],["flac","FLAC"],["wav","WAV"]]
+    :[["mp4","MP4 · 通用影片"],["mkv","MKV · 原始品質"],["webm","WebM"]];
+  const old=fmt.value;
+  fmt.replaceChildren(...choices.map(([v,t])=>new Option(t,v)));
+  fmt.value=choices.some(x=>x[0]===old)?old:choices[0][0];
+  $("qualityOption").hidden=kind==="audio";
+  $("formatHint").textContent=kind==="audio"
+    ?"即使原始網址是影片，也只下載其中的聲音；MP3 會轉碼。"
+    :"下載畫面與聲音；MP4 適合手機，MKV 可保留原始格式。";
+}
 function preview(){
   const id=videoId($("url").value),box=$("preview"),img=$("thumb");
   if(!id){box.hidden=true;return}
@@ -157,6 +171,7 @@ function boot(){
   show("auth");startGoogle();
   if($("url")){$("url").addEventListener("input",preview);
     $("url").value=new URLSearchParams(location.search).get("url")||"";preview()}
+  if($("kind")){$("kind").onchange=updateKind;updateKind()}
   if($("start"))$("start").onclick=download;
   for(const id of ["logout","logoutPending"])if($(id))$(id).onclick=signout;
 }
