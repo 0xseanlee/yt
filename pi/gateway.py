@@ -19,7 +19,7 @@ from engine import BASE, jobs, lock as engine_lock, worker, validate, cleanup
 
 CLIENT_ID = os.environ["DWN_GOOGLE_CLIENT_ID"]
 ORIGIN = os.environ.get("DWN_ALLOWED_ORIGIN", "https://0xseanlee.github.io").rstrip("/")
-ADMIN_EMAIL = os.environ.get("DWN_ADMIN_EMAIL", "sean0970802201@gmail.com").strip().lower()
+ADMIN_EMAIL = os.environ["DWN_ADMIN_EMAIL"].strip().lower()
 PUBLIC_API = os.environ["DWN_PUBLIC_API"].rstrip("/")
 if not PUBLIC_API.startswith("https://"):
     raise SystemExit("DWN_PUBLIC_API must be HTTPS")
