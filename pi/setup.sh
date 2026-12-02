@@ -18,7 +18,7 @@ DWN_GOOGLE_CLIENT_ID=
 DWN_PUBLIC_API=
 DWN_ALLOWED_ORIGIN=https://0xseanlee.github.io
 DWN_HOST=127.0.0.1
-DWN_PORT=8787
+DWN_PORT=0
 ENV
 fi
 chmod 600 "$D/api.env"
@@ -43,3 +43,4 @@ UNIT
 systemctl --user daemon-reload
 echo "DWN API installed but NOT started."
 echo "Fill $D/api.env, then start: systemctl --user enable --now dwn-api.service"
+echo "The selected listening port will be in $D/api.port (OS-assigned)."
