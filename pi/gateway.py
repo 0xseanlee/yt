@@ -372,7 +372,7 @@ if __name__=="__main__":
     server=ThreadingHTTPServer((host,port),API)
     actual_port=server.server_address[1]
     portfile=BASE/"api.port"
-    portfile.write_text(str(actual_port)+"\\n")
+    portfile.write_text(str(actual_port)+"\n")
     portfile.chmod(0o600)
     print(f"DWN API listening on {host}:{actual_port}",flush=True)
     try:
