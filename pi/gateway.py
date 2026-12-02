@@ -367,7 +367,16 @@ if __name__=="__main__":
     threading.Thread(target=cleanup,daemon=True).start()
     threading.Thread(target=purge_auth,daemon=True).start()
     host=os.environ.get("DWN_HOST","127.0.0.1")
-    port=int(os.environ.get("DWN_PORT","8787"))
-    print(f"DWN API listening on {host}:{port}",flush=True)
+    port=int(os.environ.get("DWN_PORT","0"))
+    # Port 0 asks the OS to reserve an available TCP port atomically.
     server=ThreadingHTTPServer((host,port),API)
-    server.serve_forever()
+    actual_port=server.server_address[1]
+    portfile=BASE/"api.port"
+    portfile.write_text(str(actual_port)+"\\n")
+    portfile.chmod(0o600)
+    print(f"DWN API listening on {host}:{actual_port}",flush=True)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+        portfile.unlink(missing_ok=True)
