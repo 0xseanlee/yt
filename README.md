@@ -25,7 +25,7 @@ Black-and-white static GitHub Pages front end with Google Sign-In and an externa
 
 All authenticated calls must check the server-side session; never trust browser-side `isAdmin` or a hard-coded Gmail list.
 
-- `POST /auth/google` body `{credential}` -> `{token,email,role,status}` or 401. Verify token server-side, admin address is configured server-side as `sean0970802201@gmail.com`.
+- `POST /auth/google` body `{credential}` -> `{token,email,role,status}` or 401. Verify token server-side, admin address is configured privately on the Pi as `DWN_ADMIN_EMAIL`.
 - `GET /me` -> `{email,role,status}`.
 - `GET /admin/users` -> `[{sub,email,status}]`, admin only.
 - `POST /admin/users/:sub` body `{status:"approved"|"denied"}`, admin only.
