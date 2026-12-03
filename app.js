@@ -2,13 +2,13 @@
 "use strict";
 const $=id=>document.getElementById(id), C=window.DWN_CONFIG||{};
 const api=(C.API_BASE||"").replace(/\/$/,""),admin=document.body.dataset.admin==="true";
-let token="",timer=null;
+let token="",timer=null,activeJob=null,runVersion=0;
 const videoFormats=["mp4","mkv","mov","webm","avi","ts","m4v","flv","wmv","3gp"];
 const audioFormats=["mp3","m4a","opus","flac","wav","aac","ogg","aiff"];
 const $text=(id,value)=>{const e=$(id);if(e)e.textContent=value};
 function show(id){for(const n of ["auth","download","adminArea"])if($(n))$(n).hidden=n!==id}
 function error(msg){$text("authError",msg)}
-function logout(){token="";if(timer)clearTimeout(timer);timer=null;google.accounts.id.disableAutoSelect();show("auth");error("")}
+function logout(){runVersion++;activeJob=null;closeDone();token="";if(timer)clearTimeout(timer);timer=null;google.accounts.id.disableAutoSelect();show("auth");error("")}
 async function call(path,opts={}){
  const headers={"Content-Type":"application/json",...opts.headers};
  if(token)headers.Authorization="Bearer "+token;
@@ -59,6 +59,14 @@ function changeFormat(){
  f.value=[...f.options].some(o=>o.value===old)?old:video?"mp4":"mp3";
  $("qualityOption").hidden=!video;
 }
+function closeDone(){
+ const modal=$("doneModal");if(modal?.open)modal.close();
+}
+function openDone(){
+ const modal=$("doneModal");
+ if(!modal.open)modal.showModal();
+ $("saveFile").focus({preventScroll:true});
+}
 function progress(d){
  $("progressBox").hidden=false;
  $text("phase",d.phase||"準備中");
@@ -66,16 +74,32 @@ function progress(d){
  if(Number.isFinite(d.percent))$("progress").value=d.percent;
  else $("progress").removeAttribute("value");
  $text("speed",[d.speed,d.eta].filter(Boolean).join(" · "));
+ const ring=$("progressRing");
+ ring.classList.toggle("indeterminate",!Number.isFinite(d.percent));
+ ring.style.setProperty("--p",Math.max(0,Math.min(100,Number.isFinite(d.percent)?d.percent:0))+"%");
+ $text("ringText",Number.isFinite(d.percent)?Math.round(d.percent)+"%":"…");
 }
-async function poll(id){
+async function poll(id,version){
  try{
   const s=await call("/jobs/"+encodeURIComponent(id));
+  if(version!==runVersion||!token)return;
   progress(s);
   if(s.error)throw Error(s.error);
   if(s.phase==="cancelled")throw Error("任務已取消");
   if(s.ready){
    $("progress").value=100;$text("percent","100%");
    $("done").hidden=false;
+   $("progressRing").classList.remove("indeterminate");
+   $("progressRing").style.setProperty("--p","100%");
+   $text("ringText","100%");
+   const img=$("doneThumb"),job=activeJob;
+   img.hidden=!job?.videoId;
+   if(job?.videoId){
+    img.onerror=()=>{img.hidden=true};
+    img.src="https://i.ytimg.com/vi/"+job.videoId+"/hqdefault.jpg";
+   }
+   $text("doneFormat",job?.format?.toUpperCase()||"");
+   $("reopenDone").hidden=false;
    $text("doneName",s.name||"檔案已準備完成");
    $text("doneHint","請點下方按鈕儲存檔案，完成後保留五分鐘。");
    const b=$("saveFile");b.disabled=false;b.textContent="下載檔案";
@@ -90,22 +114,25 @@ async function poll(id){
     finally{b.disabled=false;b.textContent="下載檔案"}
    };
    $("start").disabled=false;$("start").textContent="建立新任務";
-   requestAnimationFrame(()=>{$("done").scrollIntoView({behavior:"smooth",block:"center"});});
+   openDone();
    return;
   }
-  timer=setTimeout(()=>poll(id),1000);
- }catch(e){$text("result",e.message);$("start").disabled=false;$("start").textContent="開始下載"}
+  timer=setTimeout(()=>poll(id,version),1000);
+ }catch(e){if(version!==runVersion)return;$text("result",e.message);$("start").disabled=false;$("start").textContent="開始下載";$("progressRing").classList.remove("indeterminate")}
 }
 async function download(){
  $text("result","");
  const url=$("url").value.trim();
  if(!videoId(url)){$text("result","請輸入有效的 YouTube 網址");return}
- $("done").hidden=true;$("start").textContent="處理中…";$("start").disabled=true;progress({phase:"建立任務"});
+ const version=++runVersion;
+ activeJob={videoId:videoId(url),format:$("format").value};
+ closeDone();$("reopenDone").hidden=true;$("done").hidden=true;$("start").textContent="處理中…";$("start").disabled=true;progress({phase:"建立任務"});
  try{
   const d=await call("/download",{method:"POST",body:JSON.stringify({
    url,format:$("format").value,quality:$("quality").value
   })});
-  if(!d.id)throw Error("任務未建立");poll(d.id);
+  if(version!==runVersion||!token)return;
+  if(!d.id)throw Error("任務未建立");poll(d.id,version);
  }catch(e){$text("result",e.message);$("start").disabled=false;$("start").textContent="開始下載"}
 }
 function node(tag,text,cls){
@@ -143,7 +170,11 @@ async function grant(){
 function boot(){
  show("auth");googleBoot();
  if($("kind")){$("kind").onchange=changeFormat;changeFormat()}
- if($("start"))$("start").onclick=download;
+ if($("start")){
+  $("start").onclick=download;
+  $("closeDone").onclick=closeDone;
+  $("reopenDone").onclick=openDone;
+ }
  if($("grant"))$("grant").onclick=grant;
  if($("refresh"))$("refresh").onclick=refresh;
  if($("url")){$("url").value=new URLSearchParams(location.search).get("url")||"";$("url").addEventListener("input",preview);preview()}
