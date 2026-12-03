@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark">
 <title>DWN — Video Downloader</title>
-<link rel="stylesheet" href="./style.css?v=20261203-2">
+<link rel="stylesheet" href="./style.css?v=20261203-3">
 <script defer src="https://accounts.google.com/gsi/client"></script>
-<script defer src="./config.js"></script><script defer src="./app.js?v=20261203-2"></script>
+<script defer src="./config.js"></script><script defer src="./app.js?v=20261203-3"></script>
 </head>
 <body><main class="container">
 <header><a href="./" class="brand">DWN.</a><span id="identity">Authorized access</span></header>
@@ -20,8 +20,17 @@
 <div id="qualityOption"><label for="quality">畫質上限</label><select id="quality">
 <option value="best" selected>最高可用</option><option value="4320">8K</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option><option value="240">240p</option>
 </select></div></div>
-<button id="start">開始下載</button><div id="progressBox" hidden><div class="progress-head"><span id="phase">準備中</span><strong id="percent">--%</strong></div><progress id="progress" max="100"></progress><p class="hint" id="speed"></p></div>
-<section id="done" class="done-card" hidden aria-live="polite"><h2>轉換完成</h2><p id="doneName"></p><button id="saveFile" type="button">下載檔案</button><p id="doneHint" role="status"></p></section>
+<button id="start">開始下載</button><div id="progressBox" hidden><div id="progressRing" class="progress-ring" aria-hidden="true"><span id="ringText">…</span></div><div class="progress-head"><span id="phase">準備中</span><strong id="percent">--%</strong></div><progress id="progress" max="100"></progress><p class="hint" id="speed"></p></div>
+<button id="reopenDone" class="ghost reopen-download" type="button" hidden>轉換完成 · 下載檔案</button>
+<dialog id="doneModal" aria-labelledby="doneHeading"><section id="done" class="done-card" hidden>
+<button id="closeDone" type="button" aria-label="關閉下載視窗">×</button>
+<h2 id="doneHeading">轉換完成！</h2>
+<p class="ready-description">檔案已準備就緒，請點擊下方按鈕下載。</p>
+<button id="saveFile" type="button">下載檔案</button>
+<p id="doneHint" role="status"></p>
+<img id="doneThumb" alt="影片縮圖" referrerpolicy="no-referrer" hidden>
+<p id="doneName"></p><p id="doneFormat"></p>
+</section></dialog>
 <div id="result" role="status"></div>
 <div class="footer"><span>完成後暫存五分鐘</span><button id="logout" class="text-button">登出</button></div>
 </section>
