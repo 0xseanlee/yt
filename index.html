@@ -3,38 +3,24 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark">
-<title>DWN — Private Video Downloader</title>
+<title>DWN — Video Downloader</title>
 <link rel="stylesheet" href="./style.css">
-<script src="https://accounts.google.com/gsi/client" defer></script>
-<script defer src="./config.js"></script>
-<script defer src="./app.js"></script>
+<script defer src="https://accounts.google.com/gsi/client"></script>
+<script defer src="./config.js"></script><script defer src="./app.js"></script>
 </head>
-<body>
-<main class="container">
-<header><a href="./" class="brand">DWN.</a><span id="identity">Private access</span></header>
-<section id="auth" class="panel">
-<h1>下載影片。</h1><p>使用 Google 帳戶登入。只有管理員核准的帳號可以下載。</p>
-<div id="google"></div><div id="authError" role="alert"></div>
-</section>
-<section id="pending" class="panel" hidden>
-<h1>等待授權</h1><p id="pendingEmail"></p><p>你的帳戶尚未獲得下載權限。請聯絡管理員。</p>
-<button id="logoutPending" class="ghost">切換帳戶</button>
-</section>
+<body><main class="container">
+<header><a href="./" class="brand">DWN.</a><span id="identity">Authorized access</span></header>
+<section id="auth" class="panel"><h1>下載影片。</h1><p>使用已授權的 Google 帳戶登入。</p><div id="google"></div><div id="authError" role="alert"></div></section>
 <section id="download" hidden>
-<h1>下載影片。</h1><p class="hint">貼上 YouTube 影片網址，選擇輸出格式與品質。</p>
-<label for="url">影片網址</label><input id="url" type="url" autocomplete="off" placeholder="https://youtu.be/..." required>
-<div id="preview" class="preview" hidden><img id="thumb" alt="影片縮圖"><div id="videoTitle"></div></div>
-<label for="kind">下載類型</label>
-<select id="kind"><option value="video">影片（畫面＋聲音）</option><option value="audio">純音訊（從影片擷取聲音）</option></select>
-<div class="options"><div><label for="format">輸出格式</label>
-<select id="format"><option value="mp4">MP4</option><option value="mkv">MKV</option><option value="webm">WebM</option></select></div>
-<div id="qualityOption"><label for="quality">最高畫質</label>
-<select id="quality"><option value="best">最高可用</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080" selected>1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></div></div>
-<p class="hint" id="formatHint" style="margin-top:12px">MP4 相容大多數手機與電腦。</p>
-<button id="start">開始下載</button>
-<div id="progressBox" hidden><div class="progress-head"><span id="phase">準備中</span><strong id="percent">--%</strong></div><progress id="progress" max="100"></progress><p class="hint" id="speed"></p></div>
+<h1>下載影片。</h1><p class="hint">貼上 YouTube 網址並選擇格式與品質。</p>
+<label for="url">影片網址</label><input id="url" type="url" placeholder="https://youtu.be/..." autocomplete="off">
+<label for="kind">下載類型</label><select id="kind"><option value="video">影片</option><option value="audio">純音訊</option></select>
+<div class="options"><div><label for="format">輸出格式</label><select id="format"><option value="mp4">MP4</option></select></div>
+<div id="qualityOption"><label for="quality">畫質上限</label><select id="quality">
+<option value="best" selected>最高可用</option><option value="4320">8K</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option><option value="240">240p</option>
+</select></div></div>
+<button id="start">開始下載</button><div id="progressBox" hidden><div class="progress-head"><span id="phase">準備中</span><strong id="percent">--%</strong></div><progress id="progress" max="100"></progress><p class="hint" id="speed"></p></div>
 <div id="result" role="status"></div>
-<div class="footer"><span>檔案完成後保留五分鐘</span><button id="logout" class="text-button">登出</button></div>
+<div class="footer"><span>完成後暫存五分鐘</span><button id="logout" class="text-button">登出</button></div>
 </section>
-</main>
-</body></html>
+</main></body></html>
