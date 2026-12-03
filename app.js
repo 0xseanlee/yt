@@ -44,6 +44,14 @@ function videoId(raw){
   }return /^[\w-]{11}$/.test(id)?id:null
  }catch{return null}
 }
+function preview(){
+ const id=videoId($("url").value), box=$("preview"), img=$("thumb");
+ if(!id){box.hidden=true;img.removeAttribute("src");return}
+ box.hidden=false;
+ img.onload=()=>{if(img.naturalWidth<200&&img.dataset.fallback!=="1"){img.dataset.fallback="1";img.src="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"}};
+ img.onerror=()=>{if(img.dataset.fallback!=="1"){img.dataset.fallback="1";img.src="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"}else box.hidden=true};
+ img.dataset.fallback="0";img.src="https://i.ytimg.com/vi/"+id+"/maxresdefault.jpg";
+}
 function changeFormat(){
  const video=$("kind").value==="video",f=$("format"),old=f.value;
  const opts=(video?videoFormats:audioFormats).map(v=>new Option(v.toUpperCase(),v));
@@ -67,32 +75,38 @@ async function poll(id){
   if(s.phase==="cancelled")throw Error("任務已取消");
   if(s.ready){
    $("progress").value=100;$text("percent","100%");
-   const b=document.createElement("button");
-   b.className="ghost";b.textContent="下載檔案";
+   $("done").hidden=false;
+   $text("doneName",s.name||"檔案已準備完成");
+   $text("doneHint","請點下方按鈕儲存檔案，完成後保留五分鐘。");
+   const b=$("saveFile");b.disabled=false;b.textContent="下載檔案";
    b.onclick=async()=>{
+    b.disabled=true;b.textContent="取得下載連結…";
     try{
      const d=await call("/jobs/"+encodeURIComponent(id)+"/file-ticket",{method:"POST"});
      if(!d.url)throw Error("下載連結不存在");
      location.assign(d.url);
-    }catch(e){$text("result",e.message)}
+     $text("doneHint","已送出下載請求，如未開始請再點一次。");
+    }catch(e){$text("doneHint",e.message)}
+    finally{b.disabled=false;b.textContent="下載檔案"}
    };
-   $("result").replaceChildren(b);$("start").disabled=false;
+   $("start").disabled=false;$("start").textContent="建立新任務";
+   requestAnimationFrame(()=>{$("done").scrollIntoView({behavior:"smooth",block:"center"});});
    return;
   }
   timer=setTimeout(()=>poll(id),1000);
- }catch(e){$text("result",e.message);$("start").disabled=false}
+ }catch(e){$text("result",e.message);$("start").disabled=false;$("start").textContent="開始下載"}
 }
 async function download(){
  $text("result","");
  const url=$("url").value.trim();
  if(!videoId(url)){$text("result","請輸入有效的 YouTube 網址");return}
- $("start").disabled=true;progress({phase:"建立任務"});
+ $("done").hidden=true;$("start").textContent="處理中…";$("start").disabled=true;progress({phase:"建立任務"});
  try{
   const d=await call("/download",{method:"POST",body:JSON.stringify({
    url,format:$("format").value,quality:$("quality").value
   })});
   if(!d.id)throw Error("任務未建立");poll(d.id);
- }catch(e){$text("result",e.message);$("start").disabled=false}
+ }catch(e){$text("result",e.message);$("start").disabled=false;$("start").textContent="開始下載"}
 }
 function node(tag,text,cls){
  const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e
@@ -132,7 +146,7 @@ function boot(){
  if($("start"))$("start").onclick=download;
  if($("grant"))$("grant").onclick=grant;
  if($("refresh"))$("refresh").onclick=refresh;
- if($("url"))$("url").value=new URLSearchParams(location.search).get("url")||"";
+ if($("url")){$("url").value=new URLSearchParams(location.search).get("url")||"";$("url").addEventListener("input",preview);preview()}
  for(const id of ["logout","logoutAdmin"])if($(id))$(id).onclick=logout;
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
